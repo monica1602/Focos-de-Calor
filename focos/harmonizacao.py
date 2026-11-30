@@ -145,6 +145,7 @@ def comparar_metodos(pares: pd.DataFrame, metodos=tuple(METODOS)) -> pd.DataFram
         met = metricas(cv["viirs"], cv["previsto"])
         completos = cv.groupby("ano")["mes"].transform("nunique") == 12
         anual = cv[completos].groupby("ano")[["viirs", "previsto"]].sum()
+        anual = anual[anual["viirs"] > 0]
         erro_anual = (100 * (anual["previsto"] / anual["viirs"] - 1)).abs() if len(anual) else pd.Series(dtype=float)
         linhas.append(
             {
