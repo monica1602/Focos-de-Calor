@@ -143,7 +143,8 @@ def comparar_metodos(pares: pd.DataFrame, metodos=tuple(METODOS)) -> pd.DataFram
         cv = validacao_por_ano(pares, m)
         fw = validacao_temporal(pares, m)
         met = metricas(cv["viirs"], cv["previsto"])
-        anual = cv.groupby("ano")[["viirs", "previsto"]].sum()
+        completos = cv.groupby("ano")["mes"].transform("nunique") == 12
+        anual = cv[completos].groupby("ano")[["viirs", "previsto"]].sum()
         erro_anual = (100 * (anual["previsto"] / anual["viirs"] - 1)).abs() if len(anual) else pd.Series(dtype=float)
         linhas.append(
             {
