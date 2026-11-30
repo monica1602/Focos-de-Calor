@@ -262,7 +262,7 @@ def serie_harmonizada(serie: pd.DataFrame, metodo: str = "mensal") -> tuple[pd.D
         idx = serie.index[so_modis][ok]
         out.loc[idx, "valor"] = pred[ok]
         out.loc[idx, "inf"] = np.clip((pred[ok] + 1) * np.exp(q05[ok]) - 1, 0, None)
-        out.loc[idx, "sup"] = (pred[ok] + 1) * np.exp(q95[ok]) - 1
+        out.loc[idx, "sup"] = np.clip((pred[ok] + 1) * np.exp(q95[ok]) - 1, out.loc[idx, "inf"], None)
         out.loc[idx, "fonte"] = "MODIS harmonizado"
     v = serie["viirs_valido"]
     out.loc[v, ["valor", "inf", "sup"]] = np.repeat(serie.loc[v, "viirs"].to_numpy()[:, None], 3, axis=1)
