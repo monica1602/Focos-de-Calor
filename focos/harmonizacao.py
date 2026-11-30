@@ -88,7 +88,7 @@ def ajustar(pares: pd.DataFrame, metodo: str) -> Modelo:
     if metodo == "ml":
         from sklearn.ensemble import HistGradientBoostingRegressor
 
-        if len(pares) < 24:
+        if len(pares) < 24 or pares["viirs"].sum() == 0:
             return Modelo(metodo, {"gbm": None, "k": k})
         gbm = HistGradientBoostingRegressor(
             loss="poisson", max_iter=150, learning_rate=0.05, max_depth=3, min_samples_leaf=8, random_state=0
