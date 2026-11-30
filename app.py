@@ -464,6 +464,10 @@ def pagina_harmonizacao():
                      go.Scatter(x=R["harm"].index, y=R["harm"]["valor"].rolling(12, min_periods=12).sum(), name="Série harmonizada", line=dict(color="#B91C1C", width=2))])
     fig.update_layout(height=300, yaxis_title="Soma móvel de 12 meses", margin=dict(l=10, r=10, t=10, b=10), legend=dict(orientation="h", y=-0.25))
     st.plotly_chart(fig, width="stretch")
+    if len(pares) == 0 or pares["modis"].sum() == 0:
+        st.info("O MODIS não registrou nenhum foco nos meses de sobreposição deste recorte, então não há relação entre os sensores "
+                "para calibrar nem validar. Escolha uma área maior ou com atividade de fogo.")
+        return
 
     st.subheader("1. Comparação dos métodos (validação sem vazamento temporal)")
     v = valid.drop(columns=["codigo"]).copy()
