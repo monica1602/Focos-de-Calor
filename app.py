@@ -342,11 +342,11 @@ def pagina_calendario():
         else:
             c1, c2 = st.columns(2)
             ano = c1.selectbox("Ano", list(range(2025, 2000, -1)), key="cal_ano")
-            sat = c2.selectbox("Sensor (contagem bruta, sem harmonização)", ["S-NPP", "Aqua", "Terra"], key="cal_sat")
+            sat = c2.selectbox("Sensor (contagem bruta, todas as confianças, sem harmonização)", ["S-NPP", "Aqua", "Terra"], key="cal_sat")
             fig, nsem = fig_calendario_diario(ss["tipo"], ss["regiao"], ano, sat)
             st.plotly_chart(fig, width="stretch")
             st.caption(f"Dias cinza com 's/d': o satélite não registrou nenhum foco no Brasil (falha ou ausência de dados) — {nsem} dias neste ano. "
-                       "Dias claros sem 's/d' são zero observado. Contagens diárias não são harmonizadas.")
+                       "Dias claros sem 's/d' são zero observado. Contagens diárias não são harmonizadas nem filtradas por confiança.")
     with abas[3]:
         anos = sorted(validos["ano"].unique())
         c1, c2 = st.columns(2)
