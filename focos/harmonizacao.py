@@ -171,7 +171,6 @@ def vies_por_atividade(cv: pd.DataFrame) -> pd.DataFrame:
 
 
 def residuos_log(cv: pd.DataFrame) -> np.ndarray:
-    cv = cv[(cv["viirs"] > 0) | (cv["previsto"] > 0)]
     res = np.log((cv["viirs"].to_numpy(float) + 1) / (cv["previsto"].to_numpy(float) + 1))
     return res[np.isfinite(res)]
 
@@ -237,18 +236,28 @@ def serie_harmonizada(serie: pd.DataFrame, metodo: str = "mensal") -> tuple[pd.D
         return out, info
     modelo = ajustar(pares, metodo)
     cv = validacao_por_ano(pares, metodo)
-    res = residuos_log(cv) if len(cv) else np.array([])
-    if len(res) == 0:
-        res = np.array([0.0])
-    q05, q95 = np.percentile(res, [5, 95])
-    info.update({"q05": float(q05), "q95": float(q95), "modelo": modelo})
+    def quantis(sub):
+        res = residuos_log(sub) if len(sub) else np.array([])
+        return np.percentile(res, [5, 95]) if len(res) else np.array([0.0, 0.0])
+
+    # Quantis condicionais: meses com previsão zero e com previsão positiva têm erros muito diferentes.
+    prev = cv["previsto"] if len(cv) else pd.Series(dtype=float)
+    q_pos = quantis(cv[prev > 0]) if len(cv) else np.array([0.0, 0.0])
+    q_zero = quantis(cv[prev <= 0]) if len(cv) else np.array([0.0, 0.0])
+    info.update({"q05": float(q_pos[0]), "q95": float(q_pos[1]), "modelo": modelo})
+    if not np.isfinite(modelo.params.get("k", 1.0)):
+        info["aviso"] = "O MODIS não registrou focos na sobreposição: não há como calibrar as estimativas anteriores ao VIIRS."
     so_modis = serie["modis_valido"] & ~serie["viirs_valido"]
     if so_modis.any():
-        pred = modelo.prever(serie[so_modis])
-        out.loc[so_modis, "valor"] = pred
-        out.loc[so_modis, "inf"] = np.clip((pred + 1) * np.exp(q05) - 1, 0, None)
-        out.loc[so_modis, "sup"] = (pred + 1) * np.exp(q95) - 1
-        out.loc[so_modis, "fonte"] = "MODIS harmonizado"
+        pred = np.asarray(modelo.prever(serie[so_modis]), float)
+        q05 = np.where(pred > 0, q_pos[0], q_zero[0])
+        q95 = np.where(pred > 0, q_pos[1], q_zero[1])
+        ok = np.isfinite(pred)
+        idx = serie.index[so_modis][ok]
+        out.loc[idx, "valor"] = pred[ok]
+        out.loc[idx, "inf"] = np.clip((pred[ok] + 1) * np.exp(q05[ok]) - 1, 0, None)
+        out.loc[idx, "sup"] = (pred[ok] + 1) * np.exp(q95[ok]) - 1
+        out.loc[idx, "fonte"] = "MODIS harmonizado"
     v = serie["viirs_valido"]
     out.loc[v, ["valor", "inf", "sup"]] = np.repeat(serie.loc[v, "viirs"].to_numpy()[:, None], 3, axis=1)
     out.loc[v, "fonte"] = "VIIRS observado"
