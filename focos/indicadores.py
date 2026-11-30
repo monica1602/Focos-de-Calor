@@ -161,7 +161,13 @@ def estacao_do_fogo(saz: pd.DataFrame, fracao: float = 0.8) -> list[int]:
 def persistencia(tab: pd.DataFrame, limiar: float = 75) -> int:
     """Maior sequência de meses consecutivos acima do percentil indicado."""
     melhor = atual = 0
-    for p in tab.sort_values("periodo")["percentil"]:
+    anterior = None
+    for _, r in tab.sort_values("periodo").iterrows():
+        idx = r["ano"] * 12 + r["mes"]
+        if anterior is not None and idx != anterior + 1:
+            atual = 0
+        anterior = idx
+        p = r["percentil"]
         atual = atual + 1 if (not np.isnan(p) and p >= limiar) else 0
         melhor = max(melhor, atual)
     return melhor
