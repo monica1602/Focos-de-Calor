@@ -284,6 +284,9 @@ def pagina_inicio():
         f"Série contínua de **{validos['periodo'].min():%m/%Y} a {validos['periodo'].max():%m/%Y}** em **{UNIDADE}**: "
         "VIIRS S-NPP observado desde 2012 e MODIS harmonizado (com intervalo de incerteza) antes disso."
     )
+    if validos["valor"].sum() == 0:
+        st.info("Nenhum foco de calor foi detectado neste recorte em todo o período: não há recorde, tendência nem estação do fogo para calcular.")
+        return
     ult_ano = anual.iloc[-1] if len(anual) else None
     pico = validos.loc[validos["valor"].idxmax()]
     ult = validos.iloc[-1]
