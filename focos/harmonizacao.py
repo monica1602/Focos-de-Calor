@@ -170,6 +170,7 @@ def vies_por_atividade(cv: pd.DataFrame) -> pd.DataFrame:
 
 
 def residuos_log(cv: pd.DataFrame) -> np.ndarray:
+    cv = cv[(cv["viirs"] > 0) | (cv["previsto"] > 0)]
     res = np.log((cv["viirs"].to_numpy(float) + 1) / (cv["previsto"].to_numpy(float) + 1))
     return res[np.isfinite(res)]
 
