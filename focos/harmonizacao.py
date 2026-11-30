@@ -169,7 +169,8 @@ def vies_por_atividade(cv: pd.DataFrame) -> pd.DataFrame:
 
 
 def residuos_log(cv: pd.DataFrame) -> np.ndarray:
-    return np.log((cv["viirs"].to_numpy() + 1) / (cv["previsto"].to_numpy() + 1))
+    res = np.log((cv["viirs"].to_numpy(float) + 1) / (cv["previsto"].to_numpy(float) + 1))
+    return res[np.isfinite(res)]
 
 
 def fator_por_ano(pares: pd.DataFrame) -> pd.DataFrame:
@@ -233,7 +234,9 @@ def serie_harmonizada(serie: pd.DataFrame, metodo: str = "mensal") -> tuple[pd.D
         return out, info
     modelo = ajustar(pares, metodo)
     cv = validacao_por_ano(pares, metodo)
-    res = residuos_log(cv) if len(cv) else np.array([0.0])
+    res = residuos_log(cv) if len(cv) else np.array([])
+    if len(res) == 0:
+        res = np.array([0.0])
     q05, q95 = np.percentile(res, [5, 95])
     info.update({"q05": float(q05), "q95": float(q95), "modelo": modelo})
     so_modis = serie["modis_valido"] & ~serie["viirs_valido"]

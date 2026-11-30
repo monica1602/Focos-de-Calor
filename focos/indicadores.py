@@ -91,8 +91,8 @@ def totais_anuais(harm: pd.DataFrame) -> pd.DataFrame:
     df["ano"] = df.index.year
     g = df.groupby("ano").agg(
         valor=("valor", "sum"),
-        inf=("inf", "sum"),
-        sup=("sup", "sum"),
+        inf=("inf", lambda s: s.sum(min_count=len(s))),
+        sup=("sup", lambda s: s.sum(min_count=len(s))),
         meses=("valor", lambda s: int(s.notna().sum())),
         meses_estimados=("fonte", lambda s: int((s == "MODIS harmonizado").sum())),
     )
