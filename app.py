@@ -285,7 +285,13 @@ def pagina_inicio():
         "VIIRS S-NPP observado desde 2012 e MODIS harmonizado (com intervalo de incerteza) antes disso."
     )
     if validos["valor"].sum() == 0:
-        st.info("Nenhum foco de calor foi detectado neste recorte em todo o período: não há recorde, tendência nem estação do fogo para calcular.")
+        brutos = R["serie"][["modis", "viirs"]].fillna(0).sum()
+        if brutos.sum() == 0:
+            st.info("Nenhum foco de calor foi detectado neste recorte em todo o período: não há recorde, tendência nem estação do fogo para calcular.")
+        else:
+            st.warning(f"A série harmonizada é zero em todo o período, embora o MODIS tenha registrado {ind.fmt(brutos['modis'])} detecções "
+                       "brutas: o VIIRS não detectou focos nos meses de sobreposição, então o fator de conversão estimado é zero. "
+                       "Não há recorde, tendência nem estação do fogo para calcular; escolha uma área maior.")
         return
     ult_ano = anual.iloc[-1] if len(anual) else None
     pico = validos.loc[validos["valor"].idxmax()]
