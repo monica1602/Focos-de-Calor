@@ -523,8 +523,11 @@ def pagina_harmonizacao():
         fig.update_layout(margin=dict(l=10, r=10, t=10, b=10))
         st.plotly_chart(fig, width="stretch")
     q05, q95 = R["info"].get("q05", 0), R["info"].get("q95", 0)
-    st.markdown(f"Intervalo de 90% aplicado aos meses estimados: de **{100 * (np.exp(q05) - 1):+.0f}%** a **{100 * (np.exp(q95) - 1):+.0f}%** "
-                "em torno do valor previsto (quantis dos resíduos logarítmicos da validação).")
+    if not (np.isfinite(q05) and np.isfinite(q95)):
+        st.markdown("Sem meses de validação suficientes para estimar o intervalo de 90% neste recorte.")
+    else:
+        st.markdown(f"Intervalo de 90% aplicado aos meses estimados: de **{100 * (np.exp(q05) - 1):+.0f}%** a **{100 * (np.exp(q95) - 1):+.0f}%** "
+                    "em torno do valor previsto (quantis dos resíduos logarítmicos da validação).")
     st.subheader("4. Sensibilidade ao tamanho da grade e à janela temporal (Brasil, Aqua × S-NPP)")
     st.dataframe(sensibilidade_tabela().round(2), hide_index=True, width="stretch")
     st.caption("Em células pequenas e janelas curtas, os sensores frequentemente discordam sobre onde há fogo. Por isso a harmonização "

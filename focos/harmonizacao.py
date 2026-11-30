@@ -238,12 +238,18 @@ def serie_harmonizada(serie: pd.DataFrame, metodo: str = "mensal") -> tuple[pd.D
     cv = validacao_por_ano(pares, metodo)
     def quantis(sub):
         res = residuos_log(sub) if len(sub) else np.array([])
-        return np.percentile(res, [5, 95]) if len(res) else np.array([0.0, 0.0])
+        return np.percentile(res, [5, 95]) if len(res) else None
 
     # Quantis condicionais: meses com previsão zero e com previsão positiva têm erros muito diferentes.
+    # Grupo sem evidência de validação usa os resíduos de todos os meses; sem nenhum resíduo, sem intervalo.
+    sem_evidencia = np.array([np.nan, np.nan])
+    q_todos = quantis(cv)
+    q_todos = sem_evidencia if q_todos is None else q_todos
     prev = cv["previsto"] if len(cv) else pd.Series(dtype=float)
-    q_pos = quantis(cv[prev > 0]) if len(cv) else np.array([0.0, 0.0])
-    q_zero = quantis(cv[prev <= 0]) if len(cv) else np.array([0.0, 0.0])
+    q_pos = quantis(cv[prev > 0]) if len(cv) else None
+    q_zero = quantis(cv[prev <= 0]) if len(cv) else None
+    q_pos = q_todos if q_pos is None else q_pos
+    q_zero = q_todos if q_zero is None else q_zero
     info.update({"q05": float(q_pos[0]), "q95": float(q_pos[1]), "modelo": modelo})
     if not np.isfinite(modelo.params.get("k", 1.0)):
         info["aviso"] = "O MODIS não registrou focos na sobreposição: não há como calibrar as estimativas anteriores ao VIIRS."
