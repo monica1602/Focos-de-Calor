@@ -410,7 +410,7 @@ def pagina_mapa():
         fig = px.scatter_map(cel, lat="lat", lon="lon", color="log", color_continuous_scale="YlOrRd", zoom=3.2, height=620,
                              center=dict(lat=-14, lon=-53), opacity=0.8, custom_data=["n", "frp_medio", "pct_alta"])
         fig.update_traces(marker=dict(size=6), hovertemplate="Célula %{lat:.2f}, %{lon:.2f}<br>%{customdata[0]:,} detecções"
-                                                             "<br>FRP médio %{customdata[1]:.1f} MW<br>%{customdata[2]:.0f}% confiança nominal/alta<extra></extra>")
+                                                             "<br>FRP médio (todas as detecções) %{customdata[1]:.1f} MW<br>%{customdata[2]:.0f}% confiança nominal/alta<extra></extra>")
         fig.update_coloraxes(colorbar=dict(title="Detecções", tickvals=[0, 1, 2, 3, 4], ticktext=["1", "10", "100", "1.000", "10.000"]))
     else:
         c1, c2 = st.columns(2)
@@ -432,7 +432,7 @@ def pagina_mapa():
     if modo == "Período":
         st.subheader("Concentrações espaciais: 10 células com mais detecções")
         top = cel.nlargest(10, "n")[["lat", "lon", "n", "frp_medio", "pct_alta"]]
-        st.dataframe(top.rename(columns={"n": "Detecções", "frp_medio": "FRP médio (MW)", "pct_alta": "% conf. nominal/alta"}).round(1),
+        st.dataframe(top.rename(columns={"n": "Detecções", "frp_medio": "FRP médio, todas as detecções (MW)", "pct_alta": "% conf. nominal/alta"}).round(1),
                      hide_index=True, width="stretch")
         gj = {"type": "FeatureCollection", "features": [
             {"type": "Feature", "properties": {"deteccoes": int(r.n), "frp_medio_mw": round(float(r.frp_medio), 2), "sensor": sat,
