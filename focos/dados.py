@@ -132,6 +132,18 @@ def celulas_area(lat: float, lon: float, raio_km: float) -> pd.DataFrame:
     return cel[dist <= raio_km]
 
 
+def area_celulas_circulo(lat: float, lon: float, raio_km: float, passo: float = 0.25) -> float:
+    """Área (km²) de todas as células da grade cujo centro está no raio, com ou sem detecções."""
+    dlat = raio_km / 111.2 + passo
+    dlon = dlat / max(np.cos(np.radians(lat)), 0.1)
+    la = np.arange(np.floor((lat - dlat) / passo), np.ceil((lat + dlat) / passo) + 1) * passo + passo / 2
+    lo = np.arange(np.floor((lon - dlon) / passo), np.ceil((lon + dlon) / passo) + 1) * passo + passo / 2
+    glat, glon = np.meshgrid(la, lo)
+    a = np.sin(np.radians(glat - lat) / 2) ** 2 + np.cos(np.radians(lat)) * np.cos(np.radians(glat)) * np.sin(np.radians(glon - lon) / 2) ** 2
+    dentro = 2 * 6371 * np.arcsin(np.sqrt(a)) <= raio_km
+    return float(((passo * 111.2) ** 2 * np.cos(np.radians(glat[dentro]))).sum())
+
+
 def serie_area(lat: float, lon: float, raio_km: float, modis_sats=("Aqua",), alta_conf: bool = False) -> pd.DataFrame:
     """Série de uma área circular aproximada pelas células de 0,25° cujo centro está dentro do raio."""
     cel = celulas_area(lat, lon, raio_km)
