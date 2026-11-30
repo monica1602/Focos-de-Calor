@@ -71,7 +71,7 @@ class Modelo:
 
 def ajustar(pares: pd.DataFrame, metodo: str) -> Modelo:
     sm, sv = pares["modis"].sum(), pares["viirs"].sum()
-    k = float(sv / sm) if sm > 0 else 1.0
+    k = float(sv / sm) if sm > 0 else (1.0 if sv == 0 else np.nan)
     if metodo in ("sem", "global"):
         return Modelo(metodo, {"k": k})
     if metodo == "mensal":
