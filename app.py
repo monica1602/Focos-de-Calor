@@ -62,7 +62,7 @@ def calcular(tipo, regiao, lat, lon, raio, modis_key, metodo, ref_ini, ref_fim, 
     sats = dados.MODIS_OPCOES[modis_key]
     if tipo == "Área personalizada":
         serie = dados.serie_area(lat, lon, raio, sats, conf)
-        area = float(len(dados.celulas_area(lat, lon, raio))) * (27.8 ** 2) * np.cos(np.radians(lat))
+        area = float(np.pi * raio ** 2)
         nome = f"Área ({lat:.2f}, {lon:.2f}, raio {raio} km)"
     else:
         serie = dados.serie_regiao(tipo, regiao, sats, conf)
