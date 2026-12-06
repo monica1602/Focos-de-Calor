@@ -4,6 +4,8 @@
 
 **Apresentação:** [PDF](apresentacao/FireSync_apresentacao.pdf) · [PowerPoint](apresentacao/FireSync_apresentacao.pptx) (22 slides com capturas reais do site)
 
+**Vídeo:** [demonstração narrada do site](apresentacao/FireSync_video.mp4) (2 min 20 s)
+
 Protótipo para o desafio **Harmonização de Focos de Calor do MODIS e do VIIRS** (NASA Space Apps Challenge 2026).
 O FireSync é um aplicativo Streamlit que reúne:
 
